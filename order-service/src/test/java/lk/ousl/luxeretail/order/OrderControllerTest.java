@@ -55,4 +55,27 @@ class OrderControllerTest {
                         .content("{\"sku\":\"SALE-001\",\"quantity\":1,\"customerEmail\":\"not-an-email\"}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void getMissingOrderReturns404() throws Exception {
+        when(repository.findById("nope")).thenReturn(Optional.empty());
+        mockMvc.perform(get("/api/orders/nope")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void listReturnsAllOrders() throws Exception {
+        when(repository.findAll()).thenReturn(java.util.List.of(
+                new OrderRecord("ord-1", "SALE-001", 1, "buyer@example.com"),
+                new OrderRecord("ord-2", "SALE-002", 2, "buyer@example.com")));
+        mockMvc.perform(get("/api/orders"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void zeroQuantityReturns400() throws Exception {
+        mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sku\":\"SALE-001\",\"quantity\":0,\"customerEmail\":\"buyer@example.com\"}"))
+                .andExpect(status().isBadRequest());
+    }
 }

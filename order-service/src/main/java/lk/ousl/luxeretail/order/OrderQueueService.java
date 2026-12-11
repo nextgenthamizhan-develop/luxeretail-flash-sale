@@ -33,9 +33,16 @@ public class OrderQueueService {
                              OrderRepository repository,
                              @Value("${luxeretail.inventory-base-url}") String inventoryBaseUrl,
                              @Value("${luxeretail.sqs-queue-url}") String queueUrl) {
+        this(sqsClient, repository, RestClient.create(inventoryBaseUrl), queueUrl);
+    }
+
+    OrderQueueService(SqsClient sqsClient,
+                      OrderRepository repository,
+                      RestClient inventoryClient,
+                      String queueUrl) {
         this.sqsClient = sqsClient;
         this.repository = repository;
-        this.inventoryClient = RestClient.create(inventoryBaseUrl);
+        this.inventoryClient = inventoryClient;
         this.queueUrl = queueUrl;
     }
 
